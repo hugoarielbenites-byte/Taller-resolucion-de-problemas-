@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller de Resolución de Problemas Financieros</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .scenario {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scenario-title {
+            color: #2980b9;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .scenario-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .option {
+            background-color: #f1f2f6;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: #dfe4ea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option.selected {
+            background-color: #74b9ff;
+            color: white;
+            border-color: #0984e3;
+        }
+        
+        .option.correct {
+            background-color: #55efc4;
+            color: white;
+            border-color: #00b894;
+        }
+        
+        .option.incorrect {
+            background-color: #ff7675;
+            color: white;
+            border-color: #d63031;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        #submit-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #submit-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        #next-btn {
+            background-color: #2ecc71;
+            color: white;
+            display: none;
+        }
+        
+        #next-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        #restart-btn {
+            background-color: #e74c3c;
+            color: white;
+            display: none;
+        }
+        
+        #restart-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d1f7e8;
+            color: #00b894;
+            border: 2px solid #00b894;
+        }
+        
+        .feedback.incorrect {
+            background-color: #ffeaea;
+            color: #d63031;
+            border: 2px solid #d63031;
+        }
+        
+        .results {
+            text-align: center;
+            display: none;
+        }
+        
+        .results-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 30px;
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+        
+        .timer-warning {
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Taller de Resolución de Problemas</h1>
+            <p class="subtitle">Aventura Financiera - Pon a prueba tus conocimientos de matemáticas financieras</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">PREGUNTA</div>
+                <div class="info-value" id="question-counter">1/5</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">PUNTUACIÓN</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">TIEMPO</div>
+                <div class="info-value" id="timer">60</div>
+            </div>
+        </div>
+        
+        <div id="game-content">
+            <div class="scenario">
+                <h2 class="scenario-title" id="scenario-title">La Familia Álvarez y su Crédito Hipotecario</h2>
+                <div class="scenario-content" id="scenario-content">
+                    La familia Álvarez encuentra una vivienda valorizada en $2,500,000. Para financiarla, dispone de tres entidades bancarias con diferentes condiciones de pago. ¡Ayúdalos a tomar la mejor decisión financiera!
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-text" id="question-text">¿Cuál es la fórmula correcta para calcular el interés simple?</div>
+                <div class="options" id="options-container">
+                    <!-- Las opciones se generarán dinámicamente -->
+                </div>
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <!-- El feedback se mostrará aquí -->
+            </div>
+            
+            <div class="controls">
+                <button id="submit-btn">Confirmar respuesta</button>
+                <button id="next-btn">Siguiente pregunta</button>
+                <button id="restart-btn">Jugar de nuevo</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2 class="results-title">¡Juego Terminado!</h2>
+            <div class="score-display" id="final-score">0</div>
+            <div class="message" id="result-message"></div>
+            <button id="restart-btn-2">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables del juego
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let selectedOption = null;
+        
+        // Preguntas y respuestas basadas en los conceptos de los PDFs
+        const questions = [
+            {
+                scenario: "La Familia Álvarez y su Crédito Hipotecario",
+                scenarioText: "La familia Álvarez encuentra una vivienda valorizada en $2,500,000. Para financiarla, dispone de tres entidades bancarias con diferentes condiciones de pago. ¡Ayúdalos a tomar la mejor decisión financiera!",
+                question: "¿Cuál es la fórmula correcta para calcular el interés simple?",
+                options: [
+                    "I = C × i × t",
+                    "I = C + i + t",
+                    "I = C / (i × t)",
+                    "M = C - I"
+                ],
+                correctIndex: 0,
+                explanation: "Correcto! La fórmula del interés simple es I = C × i × t, donde C es el capital, i la tasa de interés y t el tiempo."
+            },
+            {
+                scenario: "Conversión de Tasas de Interés",
+                scenarioText: "Memo necesita entender cómo convertir diferentes tasas de interés para comparar opciones de crédito. ¡Ayúdalo con estos conceptos!",
+                question: "Si una tasa de interés es del 12% anual, ¿cuál es la tasa mensual equivalente en interés simple?",
+                options: [
+                    "1% mensual",
+                    "2% mensual",
+                    "0.5% mensual",
+                    "1.5% mensual"
+                ],
+                correctIndex: 0,
+                explanation: "Correcto! Para convertir de anual a mensual en interés simple, se divide entre 12: 12% / 12 = 1% mensual."
+            },
+            {
+                scenario: "Cálculo de Monto",
+                scenarioText: "La familia Huamant Díaz desea adquirir un camión valorizado en $150,000 para transportar fruta. Necesitan calcular cuánto terminarán pagando.",
+                question: "Si se prestan $10,000 al 5% de interés anual durante 3 años, ¿cuál será el monto total a pagar?",
+                options: [
+                    "$11,500",
+                    "$10,500",
+                    "$12,000",
+                    "$15,000"
+                ],
+                correctIndex: 0,
+                explanation: "Correcto! Interés = 10,000 × 0.05 × 3 = $1,500. Monto = Capital + Interés = 10,000 + 1,500 = $11,500."
+            },
+            {
+                scenario: "Comparación de Ofertas de Crédito",
+                scenarioText: "El señor Fernández quiere comprar un auto de $48,000 pero solo tiene $12,500. Debe elegir entre dos opciones de financiamiento.",
+                question: "¿Qué banco ofrece mejor opción para el señor Fernández: ABCREDIT con 4.8% anual por 4 años o la Caja Municipal con 0.5% mensual por 5 años?",
+                options: [
+                    "ABCREDIT (4.8% anual por 4 años)",
+                    "Caja Municipal (0.5% mensual por 5 años)",
+                    "Ambas son iguales",
+                    "No se puede determinar"
+                ],
+                correctIndex: 0,
+                explanation: "Correcto! ABCREDIT: I = 35,500 × 0.048 × 4 = $6,816. Caja Municipal: I = 35,500 × 0.06 × 5 = $10,650. Conviene más ABCREDIT."
+            },
+            {
+                scenario: "Tasas Equivalentes",
+                scenarioText: "Giovana presta S/ 1,000 a Ricardo con la condición de que le pague S/ 1,200 después de 6 meses. Necesita calcular la tasa de interés.",
+                question: "Si se prestan S/ 1,000 y después de 6 meses se pagan S/ 1,200, ¿cuál es la tasa de interés semestral?",
+                options: [
+                    "20% semestral",
+                    "10% semestral",
+                    "15% semestral",
+                    "25% semestral"
+                ],
+                correctIndex: 0,
+                explanation: "Correcto! Ganancia = 1,200 - 1,000 = S/ 200. Tasa = (200/1000) × 100% = 20% semestral."
+            }
+        ];
+        
+        // Elementos DOM
+        const questionCounterEl = document.getElementById('question-counter');
+        const scoreEl = document.getElementById('score');
+        const timerEl = document.getElementById('timer');
+        const scenarioTitleEl = document.getElementById('scenario-title');
+        const scenarioContentEl = document.getElementById('scenario-content');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartBtn2 = document.getElementById('restart-btn-2');
+        const gameContentEl = document.getElementById('game-content');
+        const resultsEl = document.getElementById('results');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultMessageEl = document.getElementById('result-message');
+        
+        // Inicializar el juego
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            timeLeft = 60;
+            updateScore();
+            loadQuestion();
+            startTimer();
+            
+            gameContentEl.style.display = 'block';
+            resultsEl.style.display = 'none';
+            submitBtn.style.display = 'block';
+            nextBtn.style.display = 'none';
+            restartBtn.style.display = 'none';
+        }
+        
+        // Cargar pregunta actual
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            questionCounterEl.textContent = `${currentQuestion + 1}/${questions.length}`;
+            scenarioTitleEl.textContent = question.scenario;
+            scenarioContentEl.textContent = question.scenarioText;
+            questionTextEl.textContent = question.question;
+            
+            optionsContainerEl.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                optionElement.addEventListener('click', selectOption);
+                optionsContainerEl.appendChild(optionElement);
+            });
+            
+            feedbackEl.style.display = 'none';
+            submitBtn.disabled = true;
+            selectedOption = null;
+        }
+        
+        // Seleccionar una opción
+        function selectOption() {
+            // Deseleccionar opción anterior si existe
+            const previouslySelected = document.querySelector('.option.selected');
+            if (previouslySelected) {
+                previouslySelected.classList.remove('selected');
+            }
+            
+            // Seleccionar nueva opción
+            this.classList.add('selected');
+            selectedOption = parseInt(this.dataset.index);
+            submitBtn.disabled = false;
+        }
+        
+        // Verificar respuesta
+        function checkAnswer() {
+            clearInterval(timerInterval);
+            
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            // Marcar respuesta correcta e incorrecta
+            options.forEach((option, index) => {
+                if (index === question.correctIndex) {
+                    option.classList.add('correct');
+                } else if (index === selectedOption) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Mostrar feedback
+            feedbackEl.textContent = question.explanation;
+            feedbackEl.classList.remove('correct', 'incorrect');
+            
+            if (selectedOption === question.correctIndex) {
+                feedbackEl.classList.add('correct');
+                score += 20; // 20 puntos por respuesta correcta
+                score += Math.floor(timeLeft / 2); // Puntos extra por tiempo restante
+                updateScore();
+            } else {
+                feedbackEl.classList.add('incorrect');
+            }
+            
+            feedbackEl.style.display = 'block';
+            submitBtn.style.display = 'none';
+            
+            if (currentQuestion < questions.length - 1) {
+                nextBtn.style.display = 'block';
+            } else {
+                restartBtn.style.display = 'block';
+            }
+        }
+        
+        // Siguiente pregunta
+        function nextQuestion() {
+            currentQuestion++;
+            timeLeft = 60;
+            timerEl.textContent = timeLeft;
+            timerEl.classList.remove('timer-warning');
+            loadQuestion();
+            startTimer();
+            
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'block';
+        }
+        
+        // Actualizar puntuación
+        function updateScore() {
+            scoreEl.textContent = score;
+        }
+        
+        // Iniciar temporizador
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            timerEl.textContent = timeLeft;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 10) {
+                    timerEl.classList.add('timer-warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    checkAnswer();
+                }
+            }, 1000);
+        }
+        
+        // Finalizar juego
+        function finishGame() {
+            clearInterval(timerInterval);
+            
+            gameContentEl.style.display = 'none';
+            resultsEl.style.display = 'block';
+            finalScoreEl.textContent = score;
+            
+            if (score >= 80) {
+                resultMessageEl.textContent = "¡Excelente! Eres un experto en matemáticas financieras.";
+            } else if (score >= 50) {
+                resultMessageEl.textContent = "¡Buen trabajo! Tienes buenos conocimientos de matemáticas financieras.";
+            } else {
+                resultMessageEl.textContent = "Sigue practicando. Revisa los conceptos de interés simple y vuelve a intentarlo.";
+            }
+        }
+        
+        // Event Listeners
+        submitBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', initGame);
+        restartBtn2.addEventListener('click', initGame);
+        
+        // Iniciar el juego cuando se carga la página
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>

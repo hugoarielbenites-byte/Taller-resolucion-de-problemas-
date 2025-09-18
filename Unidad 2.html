@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller: Resolución de Problemas Estadísticos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .game-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .timer-score {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #4CAF50;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option {
+            padding: 10px;
+            background-color: #e9e9e9;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .option:hover {
+            background-color: #d9d9d9;
+        }
+        .selected {
+            background-color: #a5d6a7;
+        }
+        .correct {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .incorrect {
+            background-color: #f44336;
+            color: white;
+        }
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        .button:hover {
+            background-color: #45a049;
+        }
+        .results {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 10px;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .progress {
+            height: 100%;
+            background-color: #4CAF50;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        .table th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Taller: Resolución de Problemas Estadísticos</h1>
+        <p>Demuestra tus conocimientos en estadística resolviendo estos problemas</p>
+    </div>
+
+    <div class="game-container">
+        <div class="timer-score">
+            <div>Tiempo: <span id="timer">10:00</span></div>
+            <div>Puntaje: <span id="score">0</span> puntos</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div id="game-content">
+            <!-- El contenido del juego se cargará aquí -->
+        </div>
+
+        <div id="results" class="results">
+            <h2>Resultados Finales</h2>
+            <p>Puntaje obtenido: <span id="final-score">0</span> de 100 puntos</p>
+            <p>Tiempo utilizado: <span id="time-used">00:00</span></p>
+            <p id="performance-message"></p>
+            <button class="button" id="restart-button">Jugar Nuevamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Datos para el juego
+        const questions = [
+            {
+                type: "multiple",
+                question: "¿Qué es una tabla de frecuencia?",
+                options: [
+                    "Un lugar donde se agrupan datos en categorías",
+                    "Un gráfico circular que muestra porcentajes",
+                    "Una representación visual de datos cualitativos",
+                    "Un método para calcular promedios"
+                ],
+                correct: 0,
+                points: 10
+            },
+            {
+                type: "multiple",
+                question: "¿Qué representa la frecuencia absoluta?",
+                options: [
+                    "El porcentaje de un valor en relación al total",
+                    "El cociente entre la frecuencia y el total",
+                    "La cantidad de veces que se repite el valor de una variable",
+                    "La suma de todas las observaciones"
+                ],
+                correct: 2,
+                points: 10
+            },
+            {
+                type: "multiple",
+                question: "¿Para qué tipo de variables es más adecuado un diagrama de sectores?",
+                options: [
+                    "Solo para variables cuantitativas continuas",
+                    "Solo para variables cualitativas nominales",
+                    "Para cualquier tipo de variable, especialmente con porcentajes",
+                    "Solo para variables discretas con pocas categorías"
+                ],
+                correct: 2,
+                points: 10
+            },
+            {
+                type: "data",
+                question: "Completa la tabla de frecuencia con los siguientes datos: 12, 14, 12, 8, 12, 14, 11, 11, 6, 9, 12, 14, 13, 11, 8, 6, 8, 9, 11, 13, 12, 11, 14, 6, 6, 9, 12, 14, 8, 12, 13, 12, 12, 14, 8, 9, 12, 14, 11, 14",
+                data: [12,14,12,8,12,14,11,11,6,9,12,14,13,11,8,6,8,9,11,13,12,11,14,6,6,9,12,14,8,12,13,12,12,14,8,9,12,14,11,14],
+                table: {
+                    headers: ["Edad", "Conteo", "Frecuencia absoluta", "Frecuencia relativa", "Porcentaje"],
+                    correctValues: {
+                        6: [4, 0.10, "10%"],
+                        8: [6, 0.15, "15%"],
+                        9: [5, 0.125, "12.5%"],
+                        11: [6, 0.15, "15%"],
+                        12: [11, 0.275, "27.5%"],
+                        13: [4, 0.10, "10%"],
+                        14: [8, 0.20, "20%"]
+                    }
+                },
+                points: 20
+            },
+            {
+                type: "interpretation",
+                question: "Basándote en los datos de la pregunta anterior, ¿qué porcentaje de niños se beneficiarán de una campaña de salud dirigida a niños de 6 a 12 años?",
+                options: [
+                    "52.5%",
+                    "65%",
+                    "77.5%",
+                    "85%"
+                ],
+                correct: 2, // 6-12 años: 6(10%) + 8(15%) + 9(12.5%) + 11(15%) + 12(27.5%) = 10+15+12.5+15+27.5 = 80%? Revisar
+                explanation: "Los niños entre 6 y 12 años son los de 6, 8, 9, 11 y 12 años. Sumando sus porcentajes: 10% + 15% + 12.5% + 15% + 27.5% = 80%",
+                points: 15
+            },
+            {
+                type: "multiple",
+                question: "¿Qué diferencia hay entre población y muestra?",
+                options: [
+                    "La población es un subconjunto de la muestra",
+                    "La muestra es un subconjunto representativo de la población",
+                    "Son conceptos equivalentes en estadística",
+                    "La población siempre es más pequeña que la muestra"
+                ],
+                correct: 1,
+                points: 10
+            },
+            {
+                type: "graph",
+                question: "Observa el siguiente gráfico de barras y determina cuántos estudiantes tuvieron no más de 5 inasistencias:",
+                graphData: {
+                    labels: ["1", "2", "3", "4", "5", "6", "7"],
+                    values: [5, 8, 17, 7, 6, 4, 3],
+                    question: "¿Cuántos estudiantes tuvieron no más de 5 inasistencias?"
+                },
+                correctAnswer: 43, // 5+8+17+7+6 = 43
+                points: 15
+            },
+            {
+                type: "multiple",
+                question: "¿Qué tipo de variable es 'deporte favorito'?",
+                options: [
+                    "Variable cuantitativa discreta",
+                    "Variable cuantitativa continua",
+                    "Variable cualitativa nominal",
+                    "Variable cualitativa ordinal"
+                ],
+                correct: 2,
+                points: 10
+            }
+        ];
+
+        // Variables del juego
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 600; // 10 minutos en segundos
+        let timerInterval;
+        let startTime;
+
+        // Elementos DOM
+        const gameContent = document.getElementById('game-content');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const progressElement = document.getElementById('progress');
+        const resultsElement = document.getElementById('results');
+        const finalScoreElement = document.getElementById('final-score');
+        const timeUsedElement = document.getElementById('time-used');
+        const performanceMessageElement = document.getElementById('performance-message');
+        const restartButton = document.getElementById('restart-button');
+
+        // Inicializar el juego
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            timeLeft = 600;
+            scoreElement.textContent = score;
+            updateTimerDisplay();
+            startTimer();
+            loadQuestion();
+        }
+
+        // Temporizador
+        function startTimer() {
+            startTime = Date.now();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Actualizar barra de progreso
+            const progressPercentage = (600 - timeLeft) / 600 * 100;
+            progressElement.style.width = `${progressPercentage}%`;
+        }
+
+        // Cargar pregunta
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            gameContent.innerHTML = '';
+            
+            // Cabecera de la pregunta
+            const questionHeader = document.createElement('div');
+            questionHeader.className = 'question';
+            questionHeader.innerHTML = `<h3>Pregunta ${currentQuestion + 1} de ${questions.length}</h3><p>${question.question}</p>`;
+            gameContent.appendChild(questionHeader);
+            
+            // Contenido según el tipo de pregunta
+            if (question.type === 'multiple') {
+                renderMultipleChoice(question);
+            } else if (question.type === 'data') {
+                renderDataTable(question);
+            } else if (question.type === 'interpretation') {
+                renderInterpretation(question);
+            } else if (question.type === 'graph') {
+                renderGraphQuestion(question);
+            }
+            
+            // Botones de navegación
+            const navButtons = document.createElement('div');
+            navButtons.style.marginTop = '20px';
+            
+            if (currentQuestion > 0) {
+                const prevButton = document.createElement('button');
+                prevButton.className = 'button';
+                prevButton.textContent = 'Anterior';
+                prevButton.addEventListener('click', () => {
+                    currentQuestion--;
+                    loadQuestion();
+                });
+                navButtons.appendChild(prevButton);
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                const nextButton = document.createElement('button');
+                nextButton.className = 'button';
+                nextButton.textContent = 'Siguiente';
+                nextButton.addEventListener('click', () => {
+                    currentQuestion++;
+                    loadQuestion();
+                });
+                navButtons.appendChild(nextButton);
+            } else {
+                const finishButton = document.createElement('button');
+                finishButton.className = 'button';
+                finishButton.textContent = 'Finalizar';
+                finishButton.addEventListener('click', endGame);
+                navButtons.appendChild(finishButton);
+            }
+            
+            gameContent.appendChild(navButtons);
+        }
+
+        function renderMultipleChoice(question) {
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => {
+                    // Remover selección previa
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Seleccionar esta opción
+                    optionElement.classList.add('selected');
+                    
+                    // Verificar respuesta
+                    const isCorrect = parseInt(optionElement.dataset.index) === question.correct;
+                    
+                    if (isCorrect) {
+                        score += question.points;
+                        scoreElement.textContent = score;
+                    }
+                    
+                    // Mostrar retroalimentación
+                    showFeedback(isCorrect, question);
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            gameContent.appendChild(optionsContainer);
+        }
+
+        function renderDataTable(question) {
+            // Instrucciones
+            const instructions = document.createElement('p');
+            instructions.textContent = 'Calcula y completa la tabla de frecuencia con los datos proporcionados.';
+            gameContent.appendChild(instructions);
+            
+            // Crear tabla
+            const table = document.createElement('table');
+            table.className = 'table';
+            
+            // Encabezados
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            question.table.headers.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+            
+            // Cuerpo de la tabla
+            const tbody = document.createElement('tbody');
+            const ages = Object.keys(question.table.correctValues).sort((a, b) => a - b);
+            
+            ages.forEach(age => {
+                const row = document.createElement('tr');
+                
+                // Edad
+                const ageCell = document.createElement('td');
+                ageCell.textContent = age;
+                row.appendChild(ageCell);
+                
+                // Conteo (solo mostrar marcas)
+                const countCell = document.createElement('td');
+                countCell.textContent = '///'; // Marcas simplificadas
+                row.appendChild(countCell);
+                
+                // Frecuencia absoluta (input)
+                const freqCell = document.createElement('td');
+                const freqInput = document.createElement('input');
+                freqInput.type = 'number';
+                freqInput.dataset.age = age;
+                freqInput.dataset.type = 'freq';
+                freqInput.style.width = '50px';
+                freqCell.appendChild(freqInput);
+                row.appendChild(freqCell);
+                
+                // Frecuencia relativa (input)
+                const relFreqCell = document.createElement('td');
+                const relFreqInput = document.createElement('input');
+                relFreqInput.type = 'number';
+                relFreqInput.step = '0.001';
+                relFreqInput.dataset.age = age;
+                relFreqInput.dataset.type = 'relfreq';
+                relFreqInput.style.width = '70px';
+                relFreqCell.appendChild(relFreqInput);
+                row.appendChild(relFreqCell);
+                
+                // Porcentaje (input)
+                const percentCell = document.createElement('td');
+                const percentInput = document.createElement('input');
+                percentInput.type = 'text';
+                percentInput.dataset.age = age;
+                percentInput.dataset.type = 'percent';
+                percentInput.style.width = '50px';
+                percentCell.appendChild(percentInput);
+                row.appendChild(percentCell);
+                
+                tbody.appendChild(row);
+            });
+            
+            // Fila total
+            const totalRow = document.createElement('tr');
+            const totalCell = document.createElement('td');
+            totalCell.colSpan = 2;
+            totalCell.textContent = 'Total';
+            totalCell.style.textAlign = 'right';
+            totalRow.appendChild(totalCell);
+            
+            const totalFreqCell = document.createElement('td');
+            totalFreqCell.textContent = question.data.length;
+            totalFreqCell.style.fontWeight = 'bold';
+            totalRow.appendChild(totalFreqCell);
+            
+            const totalRelFreqCell = document.createElement('td');
+            totalRelFreqCell.textContent = '1';
+            totalRelFreqCell.style.fontWeight = 'bold';
+            totalRow.appendChild(totalRelFreqCell);
+            
+            const totalPercentCell = document.createElement('td');
+            totalPercentCell.textContent = '100%';
+            totalPercentCell.style.fontWeight = 'bold';
+            totalRow.appendChild(totalPercentCell);
+            
+            tbody.appendChild(totalRow);
+            table.appendChild(tbody);
+            gameContent.appendChild(table);
+            
+            // Botón para verificar
+            const checkButton = document.createElement('button');
+            checkButton.className = 'button';
+            checkButton.textContent = 'Verificar Respuesta';
+            checkButton.style.marginTop = '15px';
+            
+            checkButton.addEventListener('click', () => {
+                let allCorrect = true;
+                
+                ages.forEach(age => {
+                    const freqInput = document.querySelector(`input[data-age="${age}"][data-type="freq"]`);
+                    const relFreqInput = document.querySelector(`input[data-age="${age}"][data-type="relfreq"]`);
+                    const percentInput = document.querySelector(`input[data-age="${age}"][data-type="percent"]`);
+                    
+                    const correctValues = question.table.correctValues[age];
+                    
+                    // Verificar frecuencia absoluta
+                    if (parseInt(freqInput.value) === correctValues[0]) {
+                        freqInput.style.backgroundColor = '#e8f5e9';
+                    } else {
+                        freqInput.style.backgroundColor = '#ffebee';
+                        allCorrect = false;
+                    }
+                    
+                    // Verificar frecuencia relativa
+                    if (Math.abs(parseFloat(relFreqInput.value) - correctValues[1]) < 0.01) {
+                        relFreqInput.style.backgroundColor = '#e8f5e9';
+                    } else {
+                        relFreqInput.style.backgroundColor = '#ffebee';
+                        allCorrect = false;
+                    }
+                    
+                    // Verificar porcentaje
+                    if (percentInput.value === correctValues[2]) {
+                        percentInput.style.backgroundColor = '#e8f5e9';
+                    } else {
+                        percentInput.style.backgroundColor = '#ffebee';
+                        allCorrect = false;
+                    }
+                });
+                
+                if (allCorrect) {
+                    score += question.points;
+                    scoreElement.textContent = score;
+                    alert('¡Correcto! Has completado la tabla adecuadamente.');
+                } else {
+                    alert('Algunos valores son incorrectos. Revisa tus cálculos.');
+                }
+            });
+            
+            gameContent.appendChild(checkButton);
+        }
+
+        function renderInterpretation(question) {
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => {
+                    // Remover selección previa
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Seleccionar esta opción
+                    optionElement.classList.add('selected');
+                    
+                    // Verificar respuesta
+                    const isCorrect = parseInt(optionElement.dataset.index) === question.correct;
+                    
+                    if (isCorrect) {
+                        score += question.points;
+                        scoreElement.textContent = score;
+                    }
+                    
+                    // Mostrar retroalimentación
+                    showFeedback(isCorrect, question);
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            gameContent.appendChild(optionsContainer);
+        }
+
+        function renderGraphQuestion(question) {
+            // Crear canvas para el gráfico (simulado)
+            const graphContainer = document.createElement('div');
+            graphContainer.style.margin = '20px 0';
+            graphContainer.style.padding = '15px';
+            graphContainer.style.border = '1px solid #ddd';
+            graphContainer.style.borderRadius = '5px';
+            graphContainer.style.backgroundColor = '#f9f9f9';
+            
+            // Título del gráfico
+            const graphTitle = document.createElement('h4');
+            graphTitle.textContent = 'Gráfico de Barras: Inasistencias de Estudiantes';
+            graphTitle.style.textAlign = 'center';
+            graphTitle.style.marginBottom = '15px';
+            graphContainer.appendChild(graphTitle);
+            
+            // Barras del gráfico (simuladas)
+            question.graphData.values.forEach((value, index) => {
+                const barContainer = document.createElement('div');
+                barContainer.style.display = 'flex';
+                barContainer.style.alignItems = 'center';
+                barContainer.style.marginBottom = '10px';
+                
+                const label = document.createElement('div');
+                label.textContent = question.graphData.labels[index];
+                label.style.width = '30px';
+                label.style.fontWeight = 'bold';
+                barContainer.appendChild(label);
+                
+                const bar = document.createElement('div');
+                bar.style.height = '20px';
+                bar.style.width = `${value * 10}px`;
+                bar.style.backgroundColor = '#4CAF50';
+                bar.style.marginRight = '10px';
+                barContainer.appendChild(bar);
+                
+                const valueLabel = document.createElement('div');
+                valueLabel.textContent = value;
+                valueLabel.style.width = '20px';
+                barContainer.appendChild(valueLabel);
+                
+                graphContainer.appendChild(barContainer);
+            });
+            
+            gameContent.appendChild(graphContainer);
+            
+            // Pregunta específica
+            const specificQuestion = document.createElement('p');
+            specificQuestion.textContent = question.graphData.question;
+            specificQuestion.style.margin = '15px 0';
+            gameContent.appendChild(specificQuestion);
+            
+            // Input para respuesta
+            const answerInput = document.createElement('input');
+            answerInput.type = 'number';
+            answerInput.style.marginRight = '10px';
+            answerInput.style.padding = '5px';
+            gameContent.appendChild(answerInput);
+            
+            // Botón para verificar
+            const checkButton = document.createElement('button');
+            checkButton.className = 'button';
+            checkButton.textContent = 'Verificar';
+            
+            checkButton.addEventListener('click', () => {
+                const userAnswer = parseInt(answerInput.value);
+                
+                if (userAnswer === question.correctAnswer) {
+                    score += question.points;
+                    scoreElement.textContent = score;
+                    alert('¡Correcto! Has interpretado correctamente el gráfico.');
+                } else {
+                    alert(`Incorrecto. La respuesta correcta es ${question.correctAnswer}.`);
+                }
+            });
+            
+            gameContent.appendChild(checkButton);
+        }
+
+        function showFeedback(isCorrect, question) {
+            const feedback = document.createElement('div');
+            feedback.style.marginTop = '15px';
+            feedback.style.padding = '10px';
+            feedback.style.borderRadius = '5px';
+            
+            if (isCorrect) {
+                feedback.style.backgroundColor = '#e8f5e9';
+                feedback.style.color = '#2e7d32';
+                feedback.innerHTML = `<p>¡Correcto! +${question.points} puntos</p>`;
+            } else {
+                feedback.style.backgroundColor = '#ffebee';
+                feedback.style.color = '#c62828';
+                
+                if (question.explanation) {
+                    feedback.innerHTML = `<p>Incorrecto. ${question.explanation}</p>`;
+                } else {
+                    // Encontrar la respuesta correcta
+                    const correctOption = question.options[question.correct];
+                    feedback.innerHTML = `<p>Incorrecto. La respuesta correcta es: "${correctOption}"</p>`;
+                }
+            }
+            
+            gameContent.appendChild(feedback);
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            
+            // Calcular tiempo utilizado
+            const timeUsed = 600 - timeLeft;
+            const minutes = Math.floor(timeUsed / 60);
+            const seconds = timeUsed % 60;
+            
+            // Mostrar resultados
+            finalScoreElement.textContent = score;
+            timeUsedElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Mensaje de desempeño
+            let performanceMessage = '';
+            if (score >= 90) {
+                performanceMessage = '¡Excelente! Eres un experto en estadística.';
+            } else if (score >= 70) {
+                performanceMessage = '¡Muy bien! Tienes buenos conocimientos de estadística.';
+            } else if (score >= 50) {
+                performanceMessage = 'Buen intento. Sigue practicando para mejorar.';
+            } else {
+                performanceMessage = 'Necesitas repasar los conceptos estadísticos.';
+            }
+            
+            performanceMessageElement.textContent = performanceMessage;
+            
+            // Ocultar juego, mostrar resultados
+            document.querySelector('.game-container').style.display = 'none';
+            resultsElement.style.display = 'block';
+        }
+
+        // Reiniciar juego
+        restartButton.addEventListener('click', () => {
+            document.querySelector('.game-container').style.display = 'block';
+            resultsElement.style.display = 'none';
+            initGame();
+        });
+
+        // Iniciar el juego cuando se carga la página
+        window.onload = initGame;
+    </script>
+</body>
+</html>

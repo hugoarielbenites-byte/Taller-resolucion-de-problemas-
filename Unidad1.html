@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller: Resolución de Problemas</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #166088;
+            --accent: #4cb5f5;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-value {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .phase-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .phase-title {
+            color: var(--secondary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        .problem-statement {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background-color: var(--light);
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: var(--accent);
+        }
+        
+        .option.selected {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .option.correct {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
+        .option.incorrect {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+        
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary);
+        }
+        
+        .btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .progress-container {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .results {
+            text-align: center;
+            display: none;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+        
+        .polya-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .polya-step {
+            text-align: center;
+            width: 22%;
+            padding: 10px;
+            background-color: var(--light);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .polya-step.active {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .polya-connector {
+            position: absolute;
+            top: 50%;
+            left: 11%;
+            right: 11%;
+            height: 2px;
+            background-color: var(--accent);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .polya-steps {
+                flex-direction: column;
+            }
+            
+            .polya-step {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .polya-connector {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Taller: Resolución de Problemas</h1>
+            <p class="subtitle">"Es mucho mejor resolver un problema de cinco maneras diferentes, que resolver cinco problemas de una sola manera" - Georges Polya</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div>Pregunta</div>
+                <div class="info-value" id="question-number">1/5</div>
+            </div>
+            <div class="info-item">
+                <div>Tiempo</div>
+                <div class="info-value" id="timer">02:00</div>
+            </div>
+            <div class="info-item">
+                <div>Puntaje</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar" style="width: 20%;"></div>
+            </div>
+        </div>
+        
+        <div class="polya-steps">
+            <div class="polya-step active" id="step1">
+                <h3>1. Comprender</h3>
+                <p>Analizar el problema</p>
+            </div>
+            <div class="polya-step" id="step2">
+                <h3>2. Concebir</h3>
+                <p>Planificar solución</p>
+            </div>
+            <div class="polya-step" id="step3">
+                <h3>3. Ejecutar</h3>
+                <p>Aplicar estrategias</p>
+            </div>
+            <div class="polya-step" id="step4">
+                <h3>4. Revisar</h3>
+                <p>Evaluar resultado</p>
+            </div>
+            <div class="polya-connector"></div>
+        </div>
+        
+        <div class="phase-container" id="game-phase">
+            <h2 class="phase-title">Fase de Comprensión</h2>
+            
+            <div class="problem-statement">
+                <h3>Problema 1:</h3>
+                <p>La tercera parte de las entradas para el estreno de una película se vendieron días antes de la función, y 1/3 del resto se vendió el día del estreno. Finalmente, quedaron 48 entradas sin vender. ¿Cuál era el número total de entradas previsto para la función de estreno?</p>
+            </div>
+            
+            <div>
+                <h3>¿Qué estrategia de comprensión utilizarías primero?</h3>
+                <div class="options-container" id="options-container">
+                    <!-- Options will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <button class="btn" id="submit-btn" disabled>Confirmar respuesta</button>
+            <button class="btn" id="next-btn" style="display: none;">Siguiente pregunta</button>
+            
+            <div class="feedback" id="feedback"></div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>¡Juego Completado!</h2>
+            <div class="score-display">Puntaje: <span id="final-score">0</span>/100</div>
+            <p id="result-message"></p>
+            <button class="btn" id="restart-btn">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data based on the provided PDF content
+        const questions = [
+            {
+                phase: "Comprensión",
+                problem: "La tercera parte de las entradas para el estreno de una película se vendieron días antes de la función, y 1/3 del resto se vendió el día del estreno. Finalmente, quedaron 48 entradas sin vender. ¿Cuál era el número total de entradas previsto para la función de estreno?",
+                question: "¿Qué estrategia de comprensión utilizarías primero?",
+                options: [
+                    "Lectura analítica - Identificar palabras clave para encontrar variables",
+                    "Lectura analítica - Hacer preguntas sobre participantes, condiciones y datos",
+                    "Parafrasear - Explicar el problema con palabras propias",
+                    "Hacer esquemas - Representar visualmente la situación"
+                ],
+                correctIndex: 1,
+                explanation: "La lectura analítica correcta implica hacer preguntas sobre quiénes participan, qué no varía, condiciones, datos relevantes, etc., no solo identificar palabras clave."
+            },
+            {
+                phase: "Planificación",
+                problem: "Dos amigos tienen lápices, borradores y tajadores en sus cartucheras. Hay 8 borradores en total. Mónica tiene el doble de lápices que Felipe, quien tiene 5 tajadores más que lápices. Mónica tiene tantos tajadores como lápices posee Felipe. Mónica tiene 18 útiles y ningún borrador. ¿Cuántos lápices, tajadores y borradores tiene cada uno?",
+                question: "¿Qué organizador visual sería más útil para resolver este problema?",
+                options: [
+                    "Diagrama de tiras",
+                    "Diagrama tabular (tabla)",
+                    "Diagrama analógico",
+                    "Diagrama de flujo"
+                ],
+                correctIndex: 1,
+                explanation: "Los diagramas tabulares son ideales cuando se brinda información sobre características que relacionan dos grupos, como en este problema con dos personas y tres tipos de útiles."
+            },
+            {
+                phase: "Ejecución",
+                problem: "Un número se duplica, luego se le resta 8 y después se invierten las cifras de este número. Finalmente, se divide por 6 y se obtiene 8. ¿Cuál era el número?",
+                question: "¿Qué estrategia de resolución aplicarías?",
+                options: [
+                    "Buscar patrones - Probar con varios números",
+                    "Plantear una ecuación - Representar las operaciones algebraicamente",
+                    "Empezar por el final - Trabajar hacia atrás desde el resultado",
+                    "Particularizar - Probar con casos específicos"
+                ],
+                correctIndex: 2,
+                explanation: "Empezar por el final es eficaz cuando tenemos información sobre una situación final, como en este caso donde conocemos el resultado final (8)."
+            },
+            {
+                phase: "Estrategias",
+                problem: "Halla el valor de (234 756 474)² − (234 756 473)².",
+                question: "¿Qué heurística permite resolver este problema eficientemente?",
+                options: [
+                    "Generalizar - Reconocer que es una diferencia de cuadrados",
+                    "Particularizar - Probar con números más pequeños",
+                    "Razonar lógicamente - Analizar la estructura del problema",
+                    "Establecer submetas - Dividir el problema en partes"
+                ],
+                correctIndex: 0,
+                explanation: "Generalizar permite reconocer que se trata de una diferencia de cuadrados de números consecutivos: (n+1)² - n² = 2n + 1."
+            },
+            {
+                phase: "Aplicación",
+                problem: "José, Jaime, Tito y Rosa son guardias en un museo. Ellos hacen guardia cuatro días a la semana. Dos personas solamente hacen guardia cada día. Nadie hace tres días de guardia seguidos. ¿Cuál de los tres hombres no hace guardia con Rosa?",
+                question: "¿Qué estrategia es más adecuada para resolver este problema?",
+                options: [
+                    "Hacer una lista sistemática - Organizar la información en una tabla",
+                    "Utilizar diagramas conjuntistas - Representar con diagramas de Venn",
+                    "Suponer el problema resuelto - Asumir una solución y verificar",
+                    "Utilizar ensayo y error - Probar diferentes combinaciones"
+                ],
+                correctIndex: 0,
+                explanation: "Hacer una lista sistemática es ideal para problemas que requieren enumeración y organización de información, como este problema de programación de guardias."
+            }
+        ];
+
+        // Game state variables
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 120; // 2 minutes in seconds
+        let timerInterval;
+        let selectedOption = null;
+
+        // DOM elements
+        const questionNumberElement = document.getElementById('question-number');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const progressBarElement = document.getElementById('progress-bar');
+        const phaseTitleElement = document.querySelector('.phase-title');
+        const problemStatementElement = document.querySelector('.problem-statement');
+        const optionsContainerElement = document.getElementById('options-container');
+        const submitButton = document.getElementById('submit-btn');
+        const nextButton = document.getElementById('next-btn');
+        const feedbackElement = document.getElementById('feedback');
+        const gamePhaseElement = document.getElementById('game-phase');
+        const resultsElement = document.getElementById('results');
+        const finalScoreElement = document.getElementById('final-score');
+        const resultMessageElement = document.getElementById('result-message');
+        const restartButton = document.getElementById('restart-btn');
+        const polyaSteps = document.querySelectorAll('.polya-step');
+
+        // Initialize the game
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            timeLeft = 120;
+            selectedOption = null;
+            
+            updateScore();
+            updateTimerDisplay();
+            loadQuestion();
+            startTimer();
+            
+            gamePhaseElement.style.display = 'block';
+            resultsElement.style.display = 'none';
+            
+            // Reset Polya steps highlighting
+            polyaSteps.forEach(step => step.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+        }
+
+        // Load the current question
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            
+            questionNumberElement.textContent = `${currentQuestion + 1}/${questions.length}`;
+            progressBarElement.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            // Update Polya steps highlighting based on question phase
+            polyaSteps.forEach(step => step.classList.remove('active'));
+            if (question.phase === "Comprensión") document.getElementById('step1').classList.add('active');
+            else if (question.phase === "Planificación") document.getElementById('step2').classList.add('active');
+            else if (question.phase === "Ejecución") document.getElementById('step3').classList.add('active');
+            else document.getElementById('step4').classList.add('active');
+            
+            phaseTitleElement.textContent = `Fase de ${question.phase}`;
+            
+            problemStatementElement.innerHTML = `
+                <h3>Problema ${currentQuestion + 1}:</h3>
+                <p>${question.problem}</p>
+            `;
+            
+            const questionElement = document.createElement('h3');
+            questionElement.textContent = question.question;
+            problemStatementElement.appendChild(questionElement);
+            
+            // Clear and populate options
+            optionsContainerElement.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                optionElement.addEventListener('click', () => selectOption(optionElement));
+                optionsContainerElement.appendChild(optionElement);
+            });
+            
+            // Reset UI state
+            submitButton.disabled = true;
+            submitButton.style.display = 'block';
+            nextButton.style.display = 'none';
+            feedbackElement.style.display = 'none';
+        }
+
+        // Handle option selection
+        function selectOption(optionElement) {
+            // Deselect previous selection
+            if (selectedOption !== null) {
+                selectedOption.classList.remove('selected');
+            }
+            
+            // Select new option
+            selectedOption = optionElement;
+            selectedOption.classList.add('selected');
+            submitButton.disabled = false;
+        }
+
+        // Check the answer
+        function checkAnswer() {
+            const question = questions[currentQuestion];
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const isCorrect = selectedIndex === question.correctIndex;
+            
+            // Mark correct and incorrect options
+            const options = optionsContainerElement.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                if (index === question.correctIndex) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Update score if correct
+            if (isCorrect) {
+                score += 20;
+                updateScore();
+            }
+            
+            // Show feedback
+            feedbackElement.textContent = question.explanation;
+            feedbackElement.classList.remove('correct', 'incorrect');
+            feedbackElement.classList.add(isCorrect ? 'correct' : 'incorrect');
+            feedbackElement.style.display = 'block';
+            
+            // Update UI
+            submitButton.style.display = 'none';
+            nextButton.style.display = 'block';
+        }
+
+        // Move to the next question
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreElement.textContent = score;
+        }
+
+        // Start the timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // End the game
+        function endGame() {
+            clearInterval(timerInterval);
+            
+            gamePhaseElement.style.display = 'none';
+            resultsElement.style.display = 'block';
+            
+            finalScoreElement.textContent = score;
+            
+            if (score >= 80) {
+                resultMessageElement.textContent = '¡Excelente! Dominas las estrategias de resolución de problemas.';
+            } else if (score >= 60) {
+                resultMessageElement.textContent = '¡Buen trabajo! Tienes un buen entendimiento de las estrategias.';
+            } else if (score >= 40) {
+                resultMessageElement.textContent = '¡No está mal! Sigue practicando para mejorar.';
+            } else {
+                resultMessageElement.textContent = 'Sigue estudiando las estrategias de resolución de problemas.';
+            }
+        }
+
+        // Event listeners
+        submitButton.addEventListener('click', checkAnswer);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', initGame);
+
+        // Initialize the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
